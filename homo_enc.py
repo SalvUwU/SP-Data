@@ -8,8 +8,8 @@ ENCRYPT_FILE = "encrypted_watch_hours.bin"
 RESULTS_FILE = "encrypted_aggregates.bin"
 SECRET_CONTEXT_FILE = "secret_context.bin"
 
-# Public, fixed batch capacity. Pick a suitable value for your application.
-CAPACITY = 1024
+# Public, fixed batch capacity. (in this case, we're using 1st power of 2 > 5000)
+CAPACITY = 1 << 13
 
 
 def write_blob_file(path: str, *blobs: bytes) -> None:
