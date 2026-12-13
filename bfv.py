@@ -1,8 +1,8 @@
 import csv
+import tenseal as ts
+import time
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
-
-import tenseal as ts
 
 DATA_FILE = "netflix_customer_churn.csv"
 ENCRYPT_FILE = "encrypted_watch_hours_bfv.bin"
@@ -124,7 +124,7 @@ class Holder:
         write_blob_file(outfile, *encrypted_blobs)
 
     @staticmethod
-    def decrypt(infile: str, secret: str) -> None:
+    def decrypt(infile: str, secret: str) -> float:
         """Decrypt aggregate sum and count, then calculate the average."""
         secret_context = ts.context_from(
             Path(secret).read_bytes()
@@ -146,8 +146,7 @@ class Holder:
         if count <= 0:
             raise ValueError("Decrypted count is zero or invalid.")
 
-        average_watch_hours = total / count / SCALE
-        print(f"Average watch_hours: {average_watch_hours:.4f}")
+        return float(total / count / SCALE)
 
 
 class Analyzer:
@@ -196,6 +195,16 @@ if __name__ == "__main__":
     with open(DATA_FILE, newline="", encoding="utf-8") as f:
         data = list(csv.DictReader(f))
 
+    s = time.time()
     Holder.encrypt(data, ENCRYPT_FILE, SECRET_CONTEXT_FILE)
+    print("Holder Encryption:", (time.time() - s) * 1e3, "ms")
+
+    s = time.time()
     Analyzer.analyze(ENCRYPT_FILE, RESULTS_FILE)
-    Holder.decrypt(RESULTS_FILE, SECRET_CONTEXT_FILE)
+    print("Analyzer Calculations:", (time.time() - s) * 1e3, "ms")
+
+    s = time.time()
+    avg = Holder.decrypt(RESULTS_FILE, SECRET_CONTEXT_FILE)
+    print("Holder Decryption:", (time.time() - s) * 1e3, "ms")
+
+    print(f"Average watch_hours: {avg:.4f}")
