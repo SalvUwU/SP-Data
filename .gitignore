@@ -1,3 +1,6 @@
 encrypted_watch_hours.bin
+encrypted_watch_hours_bfv.bin
 encrypted_aggregates.bin
+encrypted_aggregates_bfv.bin
 secret_context.bin
+secret_context_bfv.bin
